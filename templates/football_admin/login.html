@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Football Admin Login{% endblock %}
+{% block body_class %}admin-login-page{% endblock %}
+{% block content %}
+<div class="page-shell login-shell">
+    <div class="glass-card login-card">
+        <div class="brand-row centered-brand">
+            <img src="{% static 'img/admin-shield.svg' %}" alt="Admin logo" class="brand-logo">
+            <div>
+                <span class="eyebrow">Football Admin Panel</span>
+                <h1>Xavfsiz kirish</h1>
+            </div>
+        </div>
+        <p class="lead centered-text">Bu bo‘limga faqat login va parolga ega admin foydalanuvchi kira oladi.</p>
+
+        {% if messages %}
+            <div class="message-stack">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" class="stack-form">
+            {% csrf_token %}
+            <div class="field">
+                <label for="id_username">{{ form.username.label }}</label>
+                {{ form.username }}
+            </div>
+            <div class="field">
+                <label for="id_password">{{ form.password.label }}</label>
+                {{ form.password }}
+            </div>
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+            <button type="submit" class="primary-btn full-width-btn">Kirish</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,128 @@
+{% extends 'football_admin/base.html' %}
+{% block content %}
+
+<style>
+    /* Tab boshqaruvi */
+    .tab-container { margin-bottom: 25px; border-bottom: 1px solid rgba(255,255,255,0.1); display: flex; gap: 20px; }
+    .tab-btn { 
+        padding: 12px 20px; cursor: pointer; border-bottom: 3px solid transparent; 
+        color: #aaa; transition: 0.3s; font-weight: 600;
+    }
+    .tab-btn.active { border-color: #10b981; color: #fff; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Jamoa kartochkalari uchun qo'shimcha */
+    .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; display: inline-flex; align-items: center; gap: 5px; }
+    .status-allowed { background: #d1fae5; color: #065f46; }
+    .status-not-allowed { background: #f3f4f6; color: #374151; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+</style>
+
+<div class="admin-header-row" style="display: flex; justify-content: space-between; align-items: center;">
+    <h1>{{ page_title }}</h1>
+    <form method="get" class="filter-grid" style="margin: 0;">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Qidirish...">
+        <button type="submit" class="primary-btn small-btn">OK</button>
+    </form>
+</div>
+    <div class="topbar-actions">
+        <a href="{% url 'register' %}" class="secondary-btn" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Registratsiyaga qaytish
+        </a>
+    </div>
+
+
+<!-- TABLAR -->
+<div class="tab-container">
+    <div class="tab-btn active" onclick="openTab(event, 'teams-tab')">Jamoalar ({{ teams.count }})</div>
+    <div class="tab-btn" onclick="openTab(event, 'players-tab')">Barcha o‘yinchilar ({{ players.count }})</div>
+</div>
+
+<!-- 1-TAB: JAMOALAR (KARTALAR) -->
+<div id="teams-tab" class="tab-content active">
+    <div class="cards-grid">
+        {% for team in teams %}
+            <article class="card-surface team-overview-card">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <h3>{{ team.name }}</h3>
+                    {% if team.allow_free_players %}
+                        <span class="status-badge status-allowed"><i class="fas fa-check"></i> Ochiq</span>
+                    {% else %}
+                        <span class="status-badge status-not-allowed"><i class="fas fa-lock"></i> Yopiq</span>
+                    {% endif %}
+                </div>
+                <p>Kapitan: <strong>{{ team.captain_phone }}</strong></p>
+                <hr style="opacity: 0.1; margin: 15px 0;">
+                <ul class="clean-list">
+                    {% for player in team.players.all %}
+                        <li style="display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 5px;">
+                            <span>{{ player.full_name }}</span>
+                            <small>{% if player.is_captain %}<b style="color: #ffcc00;">Sardor</b>{% else %}A’zo{% endif %}</small>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </article>
+        {% empty %}
+            <p>Jamoalar mavjud emas.</p>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- 2-TAB: O'YINCHILAR (JADVAL) -->
+<div id="players-tab" class="tab-content">
+    <section class="card-surface content-card">
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ism-familiya</th>
+                        <th>Telefon</th>
+                        <th>Jamoa</th>
+                        <th>Holati</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in players %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ player.full_name }}</td>
+                        <td>{{ player.phone }}</td>
+                        <td>{{ player.team.name|default:"-" }}</td>
+                        <td>
+                            {% if player.is_captain %}
+                                <span style="color: #ffcc00;">Sardor</span>
+                            {% elif player.team %}
+                                <span style="color: #00ff88;">A’zo</span>
+                            {% else %}
+                                <span style="color: #aaa;">Erkin</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5">O‘yinchilar topilmadi.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<script>
+    function openTab(evt, tabName) {
+        var i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].classList.remove("active");
+        }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].classList.remove("active");
+        }
+        document.getElementById(tabName).classList.add("active");
+        evt.currentTarget.classList.add("active");
+    }
+</script>
+
+{% endblock %}

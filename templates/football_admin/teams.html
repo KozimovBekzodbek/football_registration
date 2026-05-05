@@ -1,0 +1,87 @@
+{% extends 'football_admin/base.html' %}
+{% block admin_content %}
+<style>
+    /* Status chip uchun qo'shimcha stillar */
+    .status-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .status-allowed {
+        background-color: #d1fae5;
+        color: #065f46;
+        border: 1px solid #10b981;
+    }
+    .status-not-allowed {
+        background-color: #f3f4f6;
+        color: #374151;
+        border: 1px solid #d1d5db;
+    }
+    .team-overview-card.highlight-allowed {
+        border-left: 5px solid #10b981; /* Rozilarga yashil urg'u */
+    }
+</style>
+
+<section class="card-surface content-card">
+    <form method="get" class="filter-grid single-filter-grid">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Kapitan yoki a’zo ismi bo‘yicha qidirish">
+        <button type="submit" class="primary-btn small-btn">Qidirish</button>
+    </form>
+</section>
+
+<div class="cards-grid">
+    {% for team in teams %}
+        <article class="card-surface team-overview-card {% if team.allow_free_players %}highlight-allowed{% endif %}">
+            <div class="section-title-row">
+                <div>
+                    <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                        <h3 style="margin: 0;">{{ team.name }}</h3>
+                        
+                        {# Rozilik holatini ko'rsatuvchi chip #}
+                        {% if team.allow_free_players %}
+                            <span class="status-badge status-allowed">
+                                <i class="fas fa-user-plus"></i> Erkin o‘yinchi oladi
+                            </span>
+                        {% else %}
+                            <span class="status-badge status-not-allowed">
+                                <i class="fas fa-lock"></i> Tarkib yopiq
+                            </span>
+                        {% endif %}
+                    </div>
+                    <p style="margin-top: 8px;">Kapitan telefoni: <strong>{{ team.captain_phone }}</strong></p>
+                </div>
+                <span class="section-chip">{{ team.team_size }} ta o'yinchi</span>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+
+            <ul class="clean-list compact-list">
+                {% for player in team.players.all %}
+                    <li>
+                        <strong>{{ player.full_name }}</strong>
+                        <span>
+                            {% if player.is_captain %}
+                                <span style="color: #1f7a3e; font-weight: bold;">[Sardor]</span>
+                            {% else %}
+                                A’zo
+                            {% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+            
+            <div style="margin-top: 15px; display: flex; justify-content:建设; align-items: center;">
+                <a href="{% url 'football_admin_team_detail' team.id %}" class="ghost-link">Batafsil ko‘rish →</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="card-surface content-card">
+            <p>Hech qanday jamoa topilmadi.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

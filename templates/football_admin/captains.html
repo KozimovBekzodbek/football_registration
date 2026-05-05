@@ -1,0 +1,38 @@
+{% extends 'football_admin/base.html' %}
+{% block admin_content %}
+<section class="card-surface content-card">
+    <form method="get" class="filter-grid single-filter-grid">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Sardor ismi yoki telefoni bo‘yicha qidirish">
+        <button type="submit" class="primary-btn small-btn">Qidirish</button>
+    </form>
+</section>
+
+<section class="card-surface content-card">
+    <div class="responsive-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Sardor</th>
+                    <th>Telefon</th>
+                    <th>Jamoa</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for captain in captains %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ captain.full_name }}</td>
+                        <td>{{ captain.phone }}</td>
+                        <td><a href="{% url 'football_admin_team_detail' captain.team.id %}">{{ captain.team.team_title }}</a></td>
+                        <td>{{ captain.created_at|date:'d.m.Y H:i' }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">Sardor topilmadi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

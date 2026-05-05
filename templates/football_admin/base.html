@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block body_class %}admin-page{% endblock %}
+{% block content %}
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            <img src="{% static 'img/admin-shield.svg' %}" alt="Admin logo" class="brand-logo small-logo">
+            <div>
+                <span class="eyebrow">Football Admin</span>
+                <h2>Control Panel</h2>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="{% url 'football_admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'football_admin_dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'football_admin_players' %}" class="nav-link {% if request.resolver_match.url_name == 'football_admin_players' %}active{% endif %}">Ro‘yxatdan o‘tganlar</a>
+            <a href="{% url 'football_admin_teams' %}" class="nav-link {% if request.resolver_match.url_name == 'football_admin_teams' or request.resolver_match.url_name == 'football_admin_team_detail' %}active{% endif %}">Jamoalar</a>
+            <a href="{% url 'football_admin_captains' %}" class="nav-link {% if request.resolver_match.url_name == 'football_admin_captains' %}active{% endif %}">Sardorlar</a>
+            <a href="{% url 'football_admin_export_excel' %}" class="nav-link export-link">Excel export</a>
+            <a href="{% url 'register' %}" class="nav-link">Saytga qaytish</a>
+            <a href="{% url 'football_admin_logout' %}" class="nav-link danger-link">Chiqish</a>
+        </nav>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <span class="eyebrow">Admin Panel</span>
+                <h1>{{ page_title }}</h1>
+            </div>
+            <div class="topbar-actions">
+                <a href="{% url 'football_admin_export_excel' %}" class="primary-btn small-btn">Excel yuklab olish</a>
+            </div>
+        </header>
+
+        {% if messages %}
+            <div class="message-stack admin-messages">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block admin_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

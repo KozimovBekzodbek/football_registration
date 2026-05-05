@@ -1,0 +1,100 @@
+{% extends 'football_admin/base.html' %}
+{% block admin_content %}
+
+<style>
+
+/* Select elementining ichidagi optionlar uchun maxsus stil */
+select option {
+    background-color: var(--card-solid); /* Qorong'u fon */
+    color: var(--text);                /* Ochiq rangli matn */
+    padding: 10px;
+}
+
+/* Chrome va Safari uchun qo'shimcha (ba'zan standart ranglarni majburlash kerak) */
+select {
+    color-scheme: dark; /* Brauzerga ushbu element dark-mode ekanligini bildiradi */
+}
+
+/* Agar brauzer baribir oq fon chiqarsa, ushbu qat'iy stil yordam beradi */
+.field select option, .filter-grid select option {
+    background-color: #122217; /* --card-solid rangi yoki qalinroq qora */
+    color: #ecfff2;            /* --text rangi */
+}
+
+</style>
+<section class="card-surface content-card">
+    <form method="get" class="filter-grid">
+        <input type="text" name="q" value="{{ filters.q }}" placeholder="Ism, familiya, telefon yoki jamoa bo‘yicha qidirish">
+        <select name="status">
+            <option value="">Barcha holatlar</option>
+            <option value="free" {% if filters.status == 'free' %}selected{% endif %}>Erkin o‘yinchi</option>
+            <option value="team" {% if filters.status == 'team' %}selected{% endif %}>Jamoa bilan</option>
+        </select>
+        <select name="role">
+            <option value="">Barcha rollar</option>
+            <option value="captain" {% if filters.role == 'captain' %}selected{% endif %}>Faqat sardorlar</option>
+            <option value="member" {% if filters.role == 'member' %}selected{% endif %}>Faqat jamoa a’zolari</option>
+        </select>
+        <select name="major">
+            <option value="">Barcha yo‘nalishlar</option>
+
+            <option value="office"
+                    {% if filters.major == 'office' %}selected{% endif %}>
+            Office Pro
+            </option>
+
+            <option value="mobile"
+                    {% if filters.major == 'mobile' %}selected{% endif %}>
+            Mobil dasturlash
+            </option>
+
+            <option value="backend"
+                    {% if filters.major == 'backend' %}selected{% endif %}>
+            Web dasturlash (Backend)
+            </option>
+
+            <option value="frontend"
+                    {% if filters.major == 'frontend' %}selected{% endif %}>
+            Web dasturlash (Frontend)
+            </option>
+        </select>
+
+        <button type="submit" class="primary-btn small-btn">Filtr</button>
+    </form>
+</section>
+
+<section class="card-surface content-card">
+    <div class="responsive-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ism-familiya</th>
+                    <th>Telefon</th>
+                    <th>Yo‘nalish</th>
+                    <th>Holati</th>
+                    <th>Roli</th>
+                    <th>Jamoa</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in players %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td>{{ player.full_name }}</td>
+                    <td>{{ player.phone|default:'-' }}</td>
+                    <td>{{ player.get_major_display|default:'-' }}</td>
+                    <td>{{ player.get_status_display }}</td>
+                    <td>{% if player.is_captain %}Kapitan{% elif player.team %}A’zo{% else %}Erkin{% endif %}</td>
+                    <td>{% if player.team %}<a href="{% url 'football_admin_team_detail' player.team.id %}">{{ player.team.name }}</a>{% else %}-{% endif %}</td>
+                    <td>{{ player.created_at|date:'d.m.Y H:i' }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="8">Hech narsa topilmadi.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

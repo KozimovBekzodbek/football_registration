@@ -1,0 +1,59 @@
+{% extends 'football_admin/base.html' %}
+{% block admin_content %}
+<div class="stats-grid">
+    <div class="dashboard-stat card-surface"><span>Jami registr</span><strong>{{ summary.all_players }}</strong></div>
+    <div class="dashboard-stat card-surface"><span>Jamoalar</span><strong>{{ summary.teams }}</strong></div>
+    <div class="dashboard-stat card-surface"><span>Sardorlar</span><strong>{{ summary.captains }}</strong></div>
+    <div class="dashboard-stat card-surface"><span>Erkin o‘yinchilar</span><strong>{{ summary.free_players }}</strong></div>
+</div>
+
+<div class="dashboard-grid">
+    <section class="card-surface content-card">
+        <div class="section-title-row">
+            <h3>So‘nggi ro‘yxatdan o‘tganlar</h3>
+            <a href="{% url 'football_admin_players' %}" class="ghost-link">Barchasi</a>
+        </div>
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ism</th>
+                        <th>Telefon</th>
+                        <th>Holati</th>
+                        <th>Jamoa</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in latest_players %}
+                        <tr>
+                            <td>{{ player.full_name }}</td>
+                            <td>{{ player.phone|default:'-' }}</td>
+                            <td>{{ player.get_status_display }}</td>
+                            <td>{% if player.team %}{{ player.team.name }}{% else %}-{% endif %}</td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="4">Hozircha ma’lumot yo‘q.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card-surface content-card">
+        <div class="section-title-row">
+            <h3>So‘nggi jamoalar</h3>
+            <a href="{% url 'football_admin_teams' %}" class="ghost-link">Barchasi</a>
+        </div>
+        <div class="team-list">
+            {% for team in latest_teams %}
+                <a href="{% url 'football_admin_team_detail' team.id %}" class="team-tile">
+                    <strong>{{ team.team_title }}</strong>
+                    <span>{{ team.total_players }} ta o‘yinchi</span>
+                </a>
+            {% empty %}
+                <p>Hozircha jamoa yo‘q.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

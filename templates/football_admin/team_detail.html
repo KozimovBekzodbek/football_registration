@@ -1,0 +1,37 @@
+{% extends 'football_admin/base.html' %}
+{% block admin_content %}
+<section class="card-surface content-card">
+    <div class="section-title-row">
+        <div>
+            <h3>{{ team.team_title }}</h3>
+            <p>Kapitan: {{ team.captain_first_name }} {{ team.captain_last_name }} | Telefon: {{ team.captain_phone }}</p>
+        </div>
+        <span class="section-chip">{{ team.total_players }} ta o‘yinchi</span>
+    </div>
+
+    <div class="responsive-table">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Ism-familiya</th>
+                    <th>Telefon</th>
+                    <th>Roli</th>
+                    <th>Sana</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for player in team.players.all %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ player.full_name }}</td>
+                        <td>{{ player.phone|default:'-' }}</td>
+                        <td>{% if player.is_captain %}Kapitan{% else %}A’zo{% endif %}</td>
+                        <td>{{ player.created_at|date:'d.m.Y H:i' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

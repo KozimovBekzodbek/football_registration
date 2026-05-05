@@ -1,0 +1,416 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Football Registration{% endblock %}
+{% block body_class %}public-page{% endblock %}
+{% block content %}
+
+<style>
+
+/* Jamoa nomi inputiga stil berish */
+.team-name-wrapper input {
+    width: 100%;
+    padding: 12px 15px;
+    background: rgba(255, 255, 255, 0.05); /* Shaffof qorong'u fon */
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 10px;
+    color: #fff;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.team-name-wrapper input:focus {
+    border-color: #00ff88; /* Fokus bo'lganda yashil rang */
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Placeholder rangini o'zgartirish */
+.team-name-wrapper input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+</style>
+
+
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+<div class="page-shell">
+    <div class="hero-card glass-card public-layout">
+        <section class="hero-panel">
+            <div class="brand-row">
+                <img src="{% static 'img/football-logo.svg' %}" alt="Football logo" class="brand-logo">
+                <div>
+                    <span class="eyebrow">Football Tournament</span>
+                    <h1>Jamoa yoki erkin o‘yinchi sifatida ro‘yxatdan o‘ting</h1>
+                </div>
+            </div>
+            <p class="lead">Sayt telefon, planshet va kompyuterda qulay ishlaydi. Jamoa sardori sifatida ro‘yxatdan o‘tsangiz, kamida 3 ta va maksimal 5 ta a’zo qo‘sha olasiz.</p>
+            <div class="hero-badges">
+                <span class="badge-pill">Responsive dizayn</span>
+                <span class="badge-pill">Telefon raqam majburiy</span>
+                <span class="badge-pill">Takror registratsiya bloklanadi</span>
+            </div>
+            <div class="hero-stats-grid">
+                <div class="mini-stat">
+                    <strong>3-5</strong>
+                    <span>Jamoa a’zosi</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>+998</strong>
+                    <span>Telefon formati</span>
+                </div>
+                <div class="mini-stat">
+                    <strong>24/7</strong>
+                    <span>Ro‘yxatdan o‘tish</span>
+                </div>
+            </div>
+        </section>
+
+<section class="form-panel card-surface">
+    <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <h2>Ro‘yxatdan o‘tish formasi</h2>
+        <div class="header-links" style="display: flex; gap: 15px;">
+            <a href="{% url 'barchaishtirokchilar' %}" class="ghost-link">
+                <i class="fas fa-list-ul"></i> Barcha o'yinchilar
+            </a>
+            <a href="{% url 'football_admin_login' %}" class="ghost-link">
+                <i class="fas fa-user-shield"></i> Admin panel
+            </a>
+        </div>
+    </div>
+    <!-- Qolgan kodlar (messages, form va h.k.) -->
+
+            {% if messages %}
+                <div class="message-stack">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+                <div class="alert alert-error">{{ form.non_field_errors }}</div>
+            {% endif %}
+
+            <form method="post" id="registration-form" novalidate>
+                {% csrf_token %}
+
+                <div class="form-grid two-columns">
+                    <div class="field">
+                        <label for="id_first_name">{{ form.first_name.label }}</label>
+                        {{ form.first_name }}
+                        {{ form.first_name.errors }}
+                    </div>
+
+                    <div class="field">
+                        <label for="id_last_name">{{ form.last_name.label }}</label>
+                        {{ form.last_name }}
+                        {{ form.last_name.errors }}
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="id_phone">{{ form.phone.label }}</label>
+                    {{ form.phone }}
+                    <small class="field-help">Masalan: +998 90 123 45 67</small>
+                    {{ form.phone.errors }}
+                </div>
+
+               <div class="field radio-group sport-radio-group">
+                                        <label>{{ form.major.label }}</label>
+                                        <div class="choice-cards">
+                                            {% for radio in form.major %}
+                                                <label class="choice-card">
+                                                    {{ radio.tag }}
+                                                    <span class="choice-title">{{ radio.choice_label }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        </div>
+                        {{ form.major.errors }}
+               </div>
+
+                <div class="field radio-group sport-radio-group">
+                    <label>{{ form.status.label }}</label>
+                    <div class="choice-cards">
+                        {% for radio in form.status %}
+                            <label class="choice-card">
+                                {{ radio.tag }}
+                                <span class="choice-title">{{ radio.choice_label }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    {{ form.status.errors }}
+                </div>
+                
+     
+                
+
+
+<div id="team-section" class="team-section hidden-section">
+    <!-- Jamoa nomi kiritish qismi -->
+    <div class="field team-name-wrapper" style="margin-bottom: 25px;">
+        <label for="{{ form.team_name.id_for_label }}" style="font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-users-cog"></i> Jamoa nomi
+        </label>
+        
+        <div class="input-container">
+            <!-- Bu yerda Django o'zi <input type="text" name="team_name" ...> generatsiya qiladi -->
+            {{ form.team_name }}
+        </div>
+        
+        {% if form.team_name.errors %}
+            <div class="error-msg" style="color: #ff4d4d; font-size: 0.85rem; margin-top: 5px;">
+                {{ form.team_name.errors }}
+            </div>
+        {% endif %}
+        <small class="field-help" style="opacity: 0.7;">Masalan: "Paxtakor Junior" yoki "Andijon Burgutlari"</small>
+    </div>
+
+
+
+    <div class="section-title-row">
+        <div>
+            <h3>Jamoa a’zolari</h3>
+            <p>Kapitandan tashqari kamida {{ min_members }} ta futbolchi kiriting.</p>
+        </div>
+        <div class="section-chip">Maksimal {{ max_members }} ta</div>
+    </div>
+
+                    {{ formset.management_form }}
+
+                    <div id="member-list" class="member-grid">
+                        {% for member_form in formset %}
+                            <div class="member-card {% if forloop.counter > min_members and not member_form.first_name.value and not member_form.last_name.value %}hidden-member{% endif %}" data-member-index="{{ forloop.counter }}">
+                                <div class="member-card-top">
+                                    <h4>A’zo {{ forloop.counter }}</h4>
+                                    <span class="member-badge">Player</span>
+                                </div>
+                                <div class="field">
+                                    <label>{{ member_form.first_name.label }}</label>
+                                    {{ member_form.first_name }}
+                                    {{ member_form.first_name.errors }}
+                                </div>
+                                <div class="field">
+                                    <label>{{ member_form.last_name.label }}</label>
+                                    {{ member_form.last_name }}
+                                    {{ member_form.last_name.errors }}
+                                </div>
+                                {{ member_form.non_field_errors }}
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="button-row compact-row">
+                        <label class="checkbox-control" for="add_member">
+                            <input type="checkbox" id="add_member" name="add_member">
+                            Erkin o'yinchilar qo'shilishiga rozimisiz?
+                        </label>
+                        <button type="button" id="add-member-btn" class="secondary-btn" disabled>+ Yana qo‘shish</button>
+                        <span class="limit-note">Yangi a’zo maydoni ketma-ket ochiladi.</span>
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <button type="submit" class="primary-btn">Ro‘yxatdan o‘tish</button>
+                </div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const statusInputs = document.querySelectorAll(
+        'input[name="status"]'
+    );
+
+    const teamSection = document.getElementById(
+        'team-section'
+    );
+
+    const addMemberBtn = document.getElementById(
+        'add-member-btn'
+    );
+
+    const addMemberCheckbox = document.getElementById(
+        'add_member'
+    );
+
+    const memberCards = Array.from(
+        document.querySelectorAll('.member-card')
+    );
+
+    const minMembers = {{ min_members }};
+    const maxMembers = {{ max_members }};
+
+
+    function getSelectedStatus() {
+        const checked = document.querySelector(
+            'input[name="status"]:checked'
+        );
+
+        return checked ? checked.value : null;
+    }
+
+
+    function disableInputs(card) {
+        card.querySelectorAll('input').forEach(input => {
+            input.disabled = true;
+        });
+    }
+
+
+    function enableInputs(card) {
+        card.querySelectorAll('input').forEach(input => {
+            input.disabled = false;
+        });
+    }
+
+
+    function activeCardCount() {
+        return memberCards.filter(card => {
+            return !card.classList.contains(
+                'hidden-member'
+            );
+        }).length;
+    }
+
+
+    function updateAddButtonState() {
+
+        const activeCount = activeCardCount();
+
+        const canAdd =
+            activeCount < maxMembers &&
+            addMemberCheckbox.checked;
+
+        addMemberBtn.disabled = !canAdd;
+
+        if (!addMemberCheckbox.checked) {
+            addMemberBtn.title =
+                'Avval checkboxni belgilang';
+        }
+        else if (activeCount >= maxMembers) {
+            addMemberBtn.title =
+                'Limitga yetildi';
+        }
+        else {
+            addMemberBtn.removeAttribute('title');
+        }
+    }
+
+
+    function showInitialMembers() {
+
+        memberCards.forEach((card, index) => {
+
+            if (index < minMembers) {
+                card.classList.remove(
+                    'hidden-member'
+                );
+
+                enableInputs(card);
+            }
+            else {
+                card.classList.add(
+                    'hidden-member'
+                );
+
+                disableInputs(card);
+            }
+
+        });
+
+        updateAddButtonState();
+    }
+
+
+    function toggleTeamSection() {
+
+        const selected = getSelectedStatus();
+
+        if (selected === 'team') {
+
+            teamSection.classList.remove(
+                'hidden-section'
+            );
+
+            addMemberCheckbox.disabled = false;
+
+            showInitialMembers();
+        }
+        else {
+
+            teamSection.classList.add(
+                'hidden-section'
+            );
+
+            addMemberCheckbox.checked = false;
+
+            addMemberCheckbox.disabled = true;
+
+            memberCards.forEach(card => {
+
+                card.classList.add(
+                    'hidden-member'
+                );
+
+                disableInputs(card);
+
+            });
+
+        }
+
+        updateAddButtonState();
+    }
+
+
+    addMemberBtn.addEventListener('click', function () {
+
+        const hiddenCard = memberCards.find(card => {
+            return card.classList.contains(
+                'hidden-member'
+            );
+        });
+
+        if (!hiddenCard) {
+            return;
+        }
+
+        hiddenCard.classList.remove(
+            'hidden-member'
+        );
+
+        enableInputs(hiddenCard);
+
+        updateAddButtonState();
+    });
+
+
+    addMemberCheckbox.addEventListener(
+        'change',
+        updateAddButtonState
+    );
+
+
+    statusInputs.forEach(input => {
+
+        input.addEventListener(
+            'change',
+            toggleTeamSection
+        );
+
+    });
+
+
+    toggleTeamSection();
+
+});
+
+</script>
+
+{% endblock %}

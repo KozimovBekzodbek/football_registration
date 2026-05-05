@@ -1,0 +1,116 @@
+{% extends 'football_admin/base.html' %}
+{% load static %}
+
+{% block body_class %}players-page{% endblock %}
+
+{% block content %}
+<main class="admin-main">
+<header class="admin-topbar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <h1>{{ page_title }}</h1>
+    </div>
+    
+    <div class="topbar-actions">
+        <a href="{% url 'register' %}" class="secondary-btn" style="text-decoration: none; display: flex; align-items: center; gap: 8px;">
+            <i class="fas fa-arrow-left"></i> Registratsiyaga qaytish
+        </a>
+    </div>
+</header>
+
+    {% if messages %}
+        <div class="message-stack admin-messages">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- FILTRLAR QISMI -->
+    <section class="card-surface content-card">
+        <form method="get" class="filter-grid">
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Ism, familiya, telefon yoki jamoa bo‘yicha qidirish">
+            
+            <select name="status">
+                <option value="">Barcha holatlar</option>
+                <option value="free" {% if filters.status == 'free' %}selected{% endif %}>Erkin o‘yinchi</option>
+                <option value="team" {% if filters.status == 'team' %}selected{% endif %}>Jamoa bilan</option>
+            </select>
+
+            <select name="role">
+                <option value="">Barcha rollar</option>
+                <option value="captain" {% if filters.role == 'captain' %}selected{% endif %}>Faqat sardorlar</option>
+                <option value="member" {% if filters.role == 'member' %}selected{% endif %}>Faqat jamoa a’zolari</option>
+            </select>
+
+            <select name="major">
+                <option value="">Barcha yo‘nalishlar</option>
+                <option value="office" {% if filters.major == 'office' %}selected{% endif %}>Office Pro</option>
+                <option value="mobile" {% if filters.major == 'mobile' %}selected{% endif %}>Mobil dasturlash</option>
+                <option value="backend" {% if filters.major == 'backend' %}selected{% endif %}>Web dasturlash (Backend)</option>
+                <option value="frontend" {% if filters.major == 'frontend' %}selected{% endif %}>Web dasturlash (Frontend)</option>
+            </select>
+
+            <button type="submit" class="primary-btn small-btn">Filtr</button>
+        </form>
+    </section>
+
+    <!-- JADVAL QISMI -->
+    <section class="card-surface content-card">
+        <div class="responsive-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Ism-familiya</th>
+                        <th>Telefon</th>
+                        <th>Yo‘nalish</th>
+                        <th>Holati</th>
+                        <th>Roli</th>
+                        <th>Jamoa</th>
+                        <th>Sana</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for player in players %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ player.full_name }}</td>
+                        <td>{{ player.phone|default:'-' }}</td>
+                        <td>{{ player.get_major_display|default:'-' }}</td>
+                        <td>{{ player.get_status_display }}</td>
+                        <td>
+                            {% if player.is_captain %}
+                                <span class="badge-captain">Kapitan</span>
+                            {% elif player.team %}
+                                <span class="badge-member">A’zo</span>
+                            {% else %}
+                                <span class="badge-free">Erkin</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if player.team %}
+                                <a href="{% url 'football_admin_team_detail' player.team.id %}">{{ player.team.name }}</a>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ player.created_at|date:'d.m.Y H:i' }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="8" style="text-align: center; padding: 20px;">Hech narsa topilmadi.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<style>
+    /* Select stili */
+    select option { background-color: #122217; color: #ecfff2; padding: 10px; }
+    select { color-scheme: dark; }
+    
+    /* Rollar uchun kichik badgelar */
+    .badge-captain { color: #ffcc00; font-weight: bold; }
+    .badge-member { color: #00ff88; }
+    .badge-free { color: #aaa; }
+</style>
+{% endblock %}
